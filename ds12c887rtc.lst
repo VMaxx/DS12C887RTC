@@ -1,0 +1,331 @@
+
+; 64tass Turbo Assembler Macro V1.60.3243 listing file
+; 64tass.exe --nostart -q -o ds12c887rtc.cvt -L ds12c887rtc.lst ds12c887rtc.asm
+; Mon Dec 07 19:04:12 2026
+
+;Offset	;PC	;Hex		;Monitor	;Source
+
+;******  Processing input file: ds12c887rtc.asm
+
+=$c22c						EnterDeskTop    = $c22c         ; Jump table entry
+=$8516						year            = $8516         ; 0-99 (binary)
+=$8517						month           = $8517         ; 1-12
+=$8518						day             = $8518         ; 1-31
+=$8519						hour            = $8519         ; 0-23
+=$851a						minutes         = $851a         ; 0-59
+=$851b						seconds         = $851b         ; 0-59
+=$01						CPU_DATA        = $01
+=$35						IO_IN           = $35           ; RAM everywhere except I/O at $D000
+=14						AUTO_EXEC       = 14            ; GEOS file type
+=0						SEQUENTIAL      = 0             ; GEOS file structure
+=$83						USR             = $83           ; CBM file type (closed USR)
+=$0400						APP_RAM         = $0400         ; Load address
+=$de00						RTC_ADDR        = $de00         ; DS12C887 register select
+=$de01						RTC_DATA        = $de01         ; DS12C887 data
+=$00						RTC_SEC         = $00
+=$02						RTC_MIN         = $02
+=$04						RTC_HOUR        = $04
+=$07						RTC_DATE        = $07
+=$08						RTC_MONTH       = $08
+=$09						RTC_YEAR        = $09
+=$0a						RTC_REGA        = $0a           ; Bit 7 = UIP (update in progress)
+=$0b						RTC_REGB        = $0b           ; Bit 2 = DM (1 = binary), bit 1 = 24/12
+=$0d						RTC_REGD        = $0d           ; Bit 7 = VRT (valid RAM and time), reads $80
+=$3f						RTC_TESTRAM     = $3f           ; Last NVRAM byte, used for detection
+=$dc08						CIA1_TOD10      = $dc08         ; Tenths (writing this starts the clock)
+=$dc09						CIA1_TODSEC     = $dc09         ; BCD
+=$dc0a						CIA1_TODMIN     = $dc0a         ; BCD
+=$dc0b						CIA1_TODHR      = $dc0b         ; BCD 1-12, bit 7 = PM (writing stops clock)
+=$dc0f						CIA1_CRB        = $dc0f         ; Bit 7 = 0: TOD writes set time, not alarm
+="DS12C887 RTC"					FILE_NAME       = "DS12C887 RTC"        ; Max 16 chars
+="DS12C887 RTC"					CLASS_NAME      = "DS12C887 RTC"        ; Exactly 12 chars, then version
+="V1.0"						CLASS_VER       = "V1.0"
+="Claude"					AUTHOR          = "Claude"
+.0000						cvt_dir
+>0000		83				        .byte USR                       ; CBM file type
+>0001		00 00				        .byte 0, 0                      ; First data track/sector (filled in)
+>0003		44 53 31 32 43 38 38 37		        .text FILE_NAME
+>000b		20 52 54 43
+>000f		a0 a0 a0 a0			        .fill 16 - len(FILE_NAME), $a0  ; Name padded with shifted spaces
+>0013		00 00				        .byte 0, 0                      ; Header track/sector (filled in)
+>0015		00				        .byte SEQUENTIAL
+>0016		0e				        .byte AUTO_EXEC
+>0017		1a 0c 07 0c 00			        .byte 26, 12, 7, 12, 0          ; Date stamp: yy mm dd hh mm
+>001c		03 00				        .word code_blocks + 1           ; Size in blocks (data + header)
+>001e		50 52 47 20 66 6f 72 6d		        .text "PRG formatted GEOS file V1.0"
+>0026		61 74 74 65 64 20 47 45 4f 53 20 66 69 6c 65 20
+>0036		56 31 2e 30
+>003a		00 00 00 00 00 00 00 00		        .fill 254 - (* - cvt_dir), 0
+>0042		00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+;		...repeated 10 times (160 bytes)...
+>00f2		00 00 00 00 00 00 00 00 00 00 00 00
+.00fe						cvt_hdr
+>00fe		03				        .byte 3                         ; Icon width in bytes
+>00ff		15				        .byte 21                        ; Icon height in lines
+>0100		bf				        .byte $80 + 63                  ; 63 bytes of uncompacted bitmap
+>0101		ff ff ff			        .byte (%111111111111111111111111 >> 16) & $ff, (%111111111111111111111111 >> 8) & $ff, %111111111111111111111111 & $ff
+>0104		80 00 01			        .byte (%100000000000000000000001 >> 16) & $ff, (%100000000000000000000001 >> 8) & $ff, %100000000000000000000001 & $ff
+>0107		80 ff 01			        .byte (%100000001111111100000001 >> 16) & $ff, (%100000001111111100000001 >> 8) & $ff, %100000001111111100000001 & $ff
+>010a		83 08 c1			        .byte (%100000110000100011000001 >> 16) & $ff, (%100000110000100011000001 >> 8) & $ff, %100000110000100011000001 & $ff
+>010d		84 08 21			        .byte (%100001000000100000100001 >> 16) & $ff, (%100001000000100000100001 >> 8) & $ff, %100001000000100000100001 & $ff
+>0110		88 08 11			        .byte (%100010000000100000010001 >> 16) & $ff, (%100010000000100000010001 >> 8) & $ff, %100010000000100000010001 & $ff
+>0113		90 08 09			        .byte (%100100000000100000001001 >> 16) & $ff, (%100100000000100000001001 >> 8) & $ff, %100100000000100000001001 & $ff
+>0116		90 08 09			        .byte (%100100000000100000001001 >> 16) & $ff, (%100100000000100000001001 >> 8) & $ff, %100100000000100000001001 & $ff
+>0119		b8 08 1d			        .byte (%101110000000100000011101 >> 16) & $ff, (%101110000000100000011101 >> 8) & $ff, %101110000000100000011101 & $ff
+>011c		90 0f 89			        .byte (%100100000000111110001001 >> 16) & $ff, (%100100000000111110001001 >> 8) & $ff, %100100000000111110001001 & $ff
+>011f		90 00 09			        .byte (%100100000000000000001001 >> 16) & $ff, (%100100000000000000001001 >> 8) & $ff, %100100000000000000001001 & $ff
+>0122		88 00 11			        .byte (%100010000000000000010001 >> 16) & $ff, (%100010000000000000010001 >> 8) & $ff, %100010000000000000010001 & $ff
+>0125		84 08 21			        .byte (%100001000000100000100001 >> 16) & $ff, (%100001000000100000100001 >> 8) & $ff, %100001000000100000100001 & $ff
+>0128		83 08 c1			        .byte (%100000110000100011000001 >> 16) & $ff, (%100000110000100011000001 >> 8) & $ff, %100000110000100011000001 & $ff
+>012b		80 ff 01			        .byte (%100000001111111100000001 >> 16) & $ff, (%100000001111111100000001 >> 8) & $ff, %100000001111111100000001 & $ff
+>012e		80 00 01			        .byte (%100000000000000000000001 >> 16) & $ff, (%100000000000000000000001 >> 8) & $ff, %100000000000000000000001 & $ff
+>0131		9c fb 81			        .byte (%100111001111101110000001 >> 16) & $ff, (%100111001111101110000001 >> 8) & $ff, %100111001111101110000001 & $ff
+>0134		92 24 01			        .byte (%100100100010010000000001 >> 16) & $ff, (%100100100010010000000001 >> 8) & $ff, %100100100010010000000001 & $ff
+>0137		9c 24 01			        .byte (%100111000010010000000001 >> 16) & $ff, (%100111000010010000000001 >> 8) & $ff, %100111000010010000000001 & $ff
+>013a		92 23 81			        .byte (%100100100010001110000001 >> 16) & $ff, (%100100100010001110000001 >> 8) & $ff, %100100100010001110000001 & $ff
+>013d		ff ff ff			        .byte (%111111111111111111111111 >> 16) & $ff, (%111111111111111111111111 >> 8) & $ff, %111111111111111111111111 & $ff
+>0140		83				        .byte USR                       ; Offset 68: CBM file type
+>0141		0e				        .byte AUTO_EXEC                 ; Offset 69: GEOS file type
+>0142		00				        .byte SEQUENTIAL                ; Offset 70: structure
+>0143		00 04				        .word start                     ; Offset 71: load address
+>0145		b0 05				        .word code_end - 1              ; Offset 73: end address
+>0147		00 04				        .word start                     ; Offset 75: start (init) address
+>0149		44 53 31 32 43 38 38 37		hdr_class .text CLASS_NAME, CLASS_VER     ; Offset 77: class name (20 bytes)
+>0151		20 52 54 43 56 31 2e 30
+>0159		00 00 00 00			        .fill 20 - (* - hdr_class), 0
+>015d		43 6c 61 75 64 65		hdr_author .text AUTHOR                    ; Offset 97: author (20 bytes)
+>0163		00 00 00 00 00 00 00 00		        .fill 20 - (* - hdr_author), 0
+>016b		00 00 00 00 00 00
+>0171		00 00 00 00 00 00 00 00		        .fill $a0 - 2 - (* - cvt_hdr), 0
+>0179		00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>0189		00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>0199		00 00 00
+>019c		53 65 74 73 20 74 68 65		info    .text "Sets the GEOS clock at boot from "  ; Offset $a0: info text
+>01a4		20 47 45 4f 53 20 63 6c 6f 63 6b 20 61 74 20 62
+>01b4		6f 6f 74 20 66 72 6f 6d 20
+>01bd		61 20 44 53 31 32 43 38		        .text "a DS12C887 RTC at $DE00/$DE01.", 0
+>01c5		38 37 20 52 54 43 20 61 74 20 24 44 45 30 30 2f
+>01d5		24 44 45 30 31 2e 00
+>01dc		00 00 00 00 00 00 00 00		        .fill 254 - (* - cvt_hdr), 0
+>01e4		00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>01f4		00 00 00 00 00 00 00 00
+.01fc						code_file
+.01fc	0400					start
+.01fc	0400	08		php		        php
+.01fd	0401	78		sei		        sei
+.01fe	0402	a5 01		lda $01		        lda CPU_DATA
+.0200	0404	48		pha		        pha
+.0201	0405	a9 35		lda #$35	        lda #IO_IN
+.0203	0407	85 01		sta $01		        sta CPU_DATA
+.0205	0409	20 23 04	jsr $0423	        jsr detect
+.0208	040c	b0 0e		bcs $041c	        bcs done                        ; No RTC
+.020a	040e	20 58 04	jsr $0458	        jsr readrtc
+.020d	0411	20 7f 04	jsr $047f	        jsr convert
+.0210	0414	b0 06		bcs $041c	        bcs done                        ; Invalid date/time
+.0212	0416	20 fa 04	jsr $04fa	        jsr setgeos
+.0215	0419	20 1f 05	jsr $051f	        jsr settod
+.0218	041c					done
+.0218	041c	68		pla		        pla
+.0219	041d	85 01		sta $01		        sta CPU_DATA
+.021b	041f	28		plp		        plp
+.021c	0420	4c 2c c2	jmp $c22c	        jmp EnterDeskTop                ; Next auto-exec / deskTop
+.021f	0423					detect
+.021f	0423	a2 0d		ldx #$0d	        ldx #RTC_REGD
+.0221	0425	20 6b 05	jsr $056b	        jsr rd
+.0224	0428	c9 80		cmp #$80	        cmp #$80
+.0226	042a	d0 2a		bne $0456	        bne nortc
+.0228	042c	a2 3f		ldx #$3f	        ldx #RTC_TESTRAM
+.022a	042e	20 6b 05	jsr $056b	        jsr rd
+.022d	0431	8d b0 05	sta $05b0	        sta tmp                         ; Save the NVRAM byte
+.0230	0434	a9 a5		lda #$a5	        lda #$a5
+.0232	0436	20 72 05	jsr $0572	        jsr wr
+.0235	0439	20 6b 05	jsr $056b	        jsr rd
+.0238	043c	c9 a5		cmp #$a5	        cmp #$a5
+.023a	043e	d0 0a		bne $044a	        bne restore
+.023c	0440	a9 5a		lda #$5a	        lda #$5a
+.023e	0442	20 72 05	jsr $0572	        jsr wr
+.0241	0445	20 6b 05	jsr $056b	        jsr rd
+.0244	0448	c9 5a		cmp #$5a	        cmp #$5a
+.0246	044a					restore
+.0246	044a	08		php		        php
+.0247	044b	ad b0 05	lda $05b0	        lda tmp
+.024a	044e	20 72 05	jsr $0572	        jsr wr                          ; Put the NVRAM byte back
+.024d	0451	28		plp		        plp
+.024e	0452	d0 02		bne $0456	        bne nortc
+.0250	0454	18		clc		        clc
+.0251	0455	60		rts		        rts
+.0252	0456					nortc
+.0252	0456	38		sec		        sec
+.0253	0457	60		rts		        rts
+.0254	0458					readrtc
+.0254	0458	a2 0a		ldx #$0a	-       ldx #RTC_REGA
+.0256	045a	20 6b 05	jsr $056b	        jsr rd
+.0259	045d	30 f9		bmi $0458	        bmi -                           ; Update in progress
+.025b	045f	a0 06		ldy #$06	        ldy #NREGS - 1
+.025d	0461	be 78 04	ldx $0478,y	-       ldx regnums,y
+.0260	0464	20 6b 05	jsr $056b	        jsr rd
+.0263	0467	99 a8 05	sta $05a8,y	        sta regs,y
+.0266	046a	88		dey		        dey
+.0267	046b	10 f4		bpl $0461	        bpl -
+.0269	046d	a2 00		ldx #$00	        ldx #RTC_SEC
+.026b	046f	20 6b 05	jsr $056b	        jsr rd
+.026e	0472	cd a8 05	cmp $05a8	        cmp rsec
+.0271	0475	d0 e1		bne $0458	        bne readrtc                     ; Seconds rolled over: read again
+.0273	0477	60		rts		        rts
+>0274	0478	00 02 04 07 08 09		regnums .byte RTC_SEC, RTC_MIN, RTC_HOUR, RTC_DATE, RTC_MONTH, RTC_YEAR
+>027a	047e	0b				        .byte RTC_REGB
+.027b	047f					convert
+.027b	047f	ad aa 05	lda $05aa	        lda rhour                       ; Split off the 12-hour PM flag
+.027e	0482	29 80		and #$80	        and #$80
+.0280	0484	8d af 05	sta $05af	        sta pm
+.0283	0487	ad ae 05	lda $05ae	        lda regb
+.0286	048a	29 02		and #$02	        and #%00000010
+.0288	048c	f0 05		beq $0493	        beq +                           ; 12-hour mode: bit 7 = PM
+.028a	048e	a9 00		lda #$00	        lda #0
+.028c	0490	8d af 05	sta $05af	        sta pm                          ; 24-hour mode: no PM flag
+.028f	0493	ad aa 05	lda $05aa	+       lda rhour
+.0292	0496	29 7f		and #$7f	        and #$7f
+.0294	0498	8d aa 05	sta $05aa	        sta rhour
+.0297	049b	ad ae 05	lda $05ae	        lda regb
+.029a	049e	29 04		and #$04	        and #%00000100
+.029c	04a0	d0 0e		bne $04b0	        bne +                           ; DM = 1: already binary
+.029e	04a2	a0 05		ldy #$05	        ldy #NREGS - 2                  ; BCD -> binary (not register B)
+.02a0	04a4	b9 a8 05	lda $05a8,y	-       lda regs,y
+.02a3	04a7	20 79 05	jsr $0579	        jsr bcd2bin
+.02a6	04aa	99 a8 05	sta $05a8,y	        sta regs,y
+.02a9	04ad	88		dey		        dey
+.02aa	04ae	10 f4		bpl $04a4	        bpl -
+.02ac	04b0					+
+.02ac	04b0	ad ae 05	lda $05ae	        lda regb
+.02af	04b3	29 02		and #$02	        and #%00000010
+.02b1	04b5	d0 21		bne $04d8	        bne chkrange                       ; 24-hour mode
+.02b3	04b7	ad aa 05	lda $05aa	        lda rhour                       ; 12-hour: 1-12 -> 0-23
+.02b6	04ba	f0 04		beq $04c0	        beq hour24
+.02b8	04bc	c9 0d		cmp #$0d	        cmp #13
+.02ba	04be	90 07		bcc $04c7	        bcc hour12
+.02bc	04c0	2c af 05	bit $05af	hour24  bit pm                          ; 0 or 13+ without PM: the chip is
+.02bf	04c3	10 13		bpl $04d8	        bpl chkrange                    ; really keeping 24-hour time (VICE
+.02c1	04c5	30 25		bmi $04ec	        bmi bad                         ; does this with register B = $00)
+.02c3	04c7	c9 0c		cmp #$0c	hour12  cmp #12
+.02c5	04c9	d0 02		bne $04cd	        bne +
+.02c7	04cb	a9 00		lda #$00	        lda #0                          ; 12 AM = 0, 12 PM = 12
+.02c9	04cd	2c af 05	bit $05af	+       bit pm
+.02cc	04d0	10 03		bpl $04d5	        bpl +
+.02ce	04d2	18		clc		        clc
+.02cf	04d3	69 0c		adc #$0c	        adc #12
+.02d1	04d5	8d aa 05	sta $05aa	+       sta rhour
+.02d4	04d8	a0 05		ldy #$05	chkrange ldy #NREGS - 2                  ; Range checks
+.02d6	04da	b9 a8 05	lda $05a8,y	-       lda regs,y
+.02d9	04dd	d9 ee 04	cmp $04ee,y	        cmp minval,y
+.02dc	04e0	90 0a		bcc $04ec	        bcc bad
+.02de	04e2	d9 f4 04	cmp $04f4,y	        cmp maxval,y
+.02e1	04e5	b0 05		bcs $04ec	        bcs bad
+.02e3	04e7	88		dey		        dey
+.02e4	04e8	10 f0		bpl $04da	        bpl -
+.02e6	04ea	18		clc		        clc
+.02e7	04eb	60		rts		        rts
+.02e8	04ec					bad
+.02e8	04ec	38		sec		        sec
+.02e9	04ed	60		rts		        rts
+>02ea	04ee	00 00 00 01 01 00		minval  .byte   0,  0,  0,   1,   1,    0
+>02f0	04f4	3c 3c 18 20 0d 64		maxval  .byte   60, 60, 24,  32,  13,   100   ; Exclusive
+.02f6	04fa					setgeos
+.02f6	04fa	ad ad 05	lda $05ad	        lda ryear
+.02f9	04fd	8d 16 85	sta $8516	        sta year
+.02fc	0500	ad ac 05	lda $05ac	        lda rmonth
+.02ff	0503	8d 17 85	sta $8517	        sta month
+.0302	0506	ad ab 05	lda $05ab	        lda rdate
+.0305	0509	8d 18 85	sta $8518	        sta day
+.0308	050c	ad aa 05	lda $05aa	        lda rhour
+.030b	050f	8d 19 85	sta $8519	        sta hour
+.030e	0512	ad a9 05	lda $05a9	        lda rmin
+.0311	0515	8d 1a 85	sta $851a	        sta minutes
+.0314	0518	ad a8 05	lda $05a8	        lda rsec
+.0317	051b	8d 1b 85	sta $851b	        sta seconds
+.031a	051e	60		rts		        rts
+.031b	051f					settod
+.031b	051f	ad 0f dc	lda $dc0f	        lda CIA1_CRB
+.031e	0522	29 7f		and #$7f	        and #$7f
+.0320	0524	8d 0f dc	sta $dc0f	        sta CIA1_CRB                    ; TOD writes set the time, not alarm
+.0323	0527	a9 00		lda #$00	        lda #0
+.0325	0529	8d af 05	sta $05af	        sta pm
+.0328	052c	ad aa 05	lda $05aa	        lda rhour                       ; 0-23 -> 1-12 + PM
+.032b	052f	c9 0c		cmp #$0c	        cmp #12
+.032d	0531	90 07		bcc $053a	        bcc +
+.032f	0533	e9 0c		sbc #$0c	        sbc #12
+.0331	0535	a2 80		ldx #$80	        ldx #$80
+.0333	0537	8e af 05	stx $05af	        stx pm
+.0336	053a	c9 00		cmp #$00	+       cmp #0
+.0338	053c	d0 02		bne $0540	        bne +
+.033a	053e	a9 0c		lda #$0c	        lda #12
+.033c	0540	20 91 05	jsr $0591	+       jsr bin2bcd
+.033f	0543	0d af 05	ora $05af	        ora pm
+.0342	0546	c9 12		cmp #$12	        cmp #$12                        ; The 6526 flips the PM flag when
+.0344	0548	f0 04		beq $054e	        beq +                           ; hour 12 is written, so pre-flip it
+.0346	054a	c9 92		cmp #$92	        cmp #$92
+.0348	054c	d0 02		bne $0550	        bne ++
+.034a	054e	49 80		eor #$80	+       eor #$80
+.034c	0550	8d 0b dc	sta $dc0b	+       sta CIA1_TODHR                  ; Stops the TOD clock
+.034f	0553	ad a9 05	lda $05a9	        lda rmin
+.0352	0556	20 91 05	jsr $0591	        jsr bin2bcd
+.0355	0559	8d 0a dc	sta $dc0a	        sta CIA1_TODMIN
+.0358	055c	ad a8 05	lda $05a8	        lda rsec
+.035b	055f	20 91 05	jsr $0591	        jsr bin2bcd
+.035e	0562	8d 09 dc	sta $dc09	        sta CIA1_TODSEC
+.0361	0565	a9 00		lda #$00	        lda #0
+.0363	0567	8d 08 dc	sta $dc08	        sta CIA1_TOD10                  ; Restarts the TOD clock
+.0366	056a	60		rts		        rts
+.0367	056b					rd
+.0367	056b	8e 00 de	stx $de00	        stx RTC_ADDR
+.036a	056e	ad 01 de	lda $de01	        lda RTC_DATA
+.036d	0571	60		rts		        rts
+.036e	0572					wr
+.036e	0572	8e 00 de	stx $de00	        stx RTC_ADDR
+.0371	0575	8d 01 de	sta $de01	        sta RTC_DATA
+.0374	0578	60		rts		        rts
+.0375	0579					bcd2bin
+.0375	0579	48		pha		        pha
+.0376	057a	29 f0		and #$f0	        and #$f0
+.0378	057c	4a		lsr a		        lsr
+.0379	057d	8d b0 05	sta $05b0	        sta tmp                         ; tens * 8
+.037c	0580	4a		lsr a		        lsr
+.037d	0581	4a		lsr a		        lsr                             ; tens * 2
+.037e	0582	18		clc		        clc
+.037f	0583	6d b0 05	adc $05b0	        adc tmp
+.0382	0586	8d b0 05	sta $05b0	        sta tmp                         ; tens * 10
+.0385	0589	68		pla		        pla
+.0386	058a	29 0f		and #$0f	        and #$0f
+.0388	058c	18		clc		        clc
+.0389	058d	6d b0 05	adc $05b0	        adc tmp
+.038c	0590	60		rts		        rts
+.038d	0591					bin2bcd
+.038d	0591	a2 00		ldx #$00	        ldx #0
+.038f	0593	c9 0a		cmp #$0a	-       cmp #10
+.0391	0595	90 05		bcc $059c	        bcc +
+.0393	0597	e9 0a		sbc #$0a	        sbc #10
+.0395	0599	e8		inx		        inx
+.0396	059a	d0 f7		bne $0593	        bne -
+.0398	059c	8d b0 05	sta $05b0	+       sta tmp
+.039b	059f	8a		txa		        txa
+.039c	05a0	0a		asl a		        asl
+.039d	05a1	0a		asl a		        asl
+.039e	05a2	0a		asl a		        asl
+.039f	05a3	0a		asl a		        asl
+.03a0	05a4	0d b0 05	ora $05b0	        ora tmp
+.03a3	05a7	60		rts		        rts
+.03a4	05a8					regs
+>03a4	05a8	00				rsec    .byte 0
+>03a5	05a9	00				rmin    .byte 0
+>03a6	05aa	00				rhour   .byte 0
+>03a7	05ab	00				rdate   .byte 0
+>03a8	05ac	00				rmonth  .byte 0
+>03a9	05ad	00				ryear   .byte 0
+>03aa	05ae	00				regb    .byte 0
+=7						NREGS   = * - regs
+>03ab	05af	00				pm      .byte 0
+>03ac	05b0	00				tmp     .byte 0
+.03ad	05b1					code_end
+=433						code_len    = code_end - start
+=2						code_blocks = (code_len + 253) / 254
+
+;******  End of listing
